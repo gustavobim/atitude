@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11100e">
+  <title>Atitude · Qual o seu estilo favorito?</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #11100e;
+      --paper: #fbf3e5;
+      --muted: #b8aa95;
+      --accent: #f1c77d;
+      --glow: #2c2216;
+      --line: #f3d8ac24;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      color: var(--paper);
+      background:
+        repeating-linear-gradient(120deg, #fff1db04 0 1px, transparent 1px 8px),
+        radial-gradient(ellipse at 50% 38%, var(--glow), var(--ink) 72%);
+    }
+
+    body[data-style="hardcore"] { --accent: #efc687; --glow: #292017; }
+    body[data-style="sertanejo"] { --accent: #f4b683; --glow: #352317; }
+    body[data-style="metal"] { --accent: #e8c28c; --glow: #25221e; }
+    body[data-style="pagode"] { --accent: #f6ce71; --glow: #302617; }
+    body[data-style="original"] { --glow: #3a2c1b; }
+
+    button { color: inherit; font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid var(--paper); outline-offset: 5px; }
+    img { display: block; max-width: 100%; }
+    h1, p { margin: 0; }
+
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      width: min(75rem, calc(100% - clamp(2rem, 8vw, 7rem)));
+      min-height: clamp(3.6rem, 8vw, 4.75rem);
+      margin-inline: auto;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: .65rem;
+      font-size: 1rem;
+      font-weight: 850;
+      letter-spacing: .16em;
+    }
+
+    .wordmark-icon {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 1.25rem;
+      color: var(--accent);
+      transform: skew(-12deg);
+    }
+
+    .wordmark-icon i { width: 3px; height: 50%; border-radius: 2px; background: currentColor; }
+    .wordmark-icon i:nth-child(2) { height: 100%; }
+    .wordmark-icon i:nth-child(3) { height: 72%; }
+
+    .sequence {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      color: var(--muted);
+      font: 500 .875rem var(--mono);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .sequence-bars { display: flex; gap: 4px; }
+    .sequence-bars span { width: .8rem; height: 3px; border-radius: 2px; background: var(--line); }
+    .sequence-bars .visited { background: var(--accent); }
+
+    main { display: grid; flex: 1; align-items: center; }
+
+    .screen {
+      width: min(68rem, calc(100% - clamp(2rem, 8vw, 7rem)));
+      margin-inline: auto;
+      padding-block: clamp(1.75rem, 5.5vh, 4rem);
+    }
+
+    .screen-title:focus { outline: none; }
+    .intro { text-align: center; }
+
+    .intro-title {
+      font-size: clamp(2.25rem, 10.8vw, 6.5rem);
+      font-weight: 820;
+      line-height: .98;
+      letter-spacing: -.049em;
+      text-wrap: balance;
+    }
+
+    .intro-title em {
+      display: block;
+      margin-top: .025em;
+      color: var(--accent);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.055em;
+      font-weight: 700;
+      letter-spacing: -.052em;
+    }
+
+    .start-button {
+      display: inline-grid;
+      justify-items: center;
+      gap: 1rem;
+      margin-top: clamp(1.5rem, 4.4vh, 2.5rem);
+      padding: 0;
+      border: 0;
+      border-radius: 1rem;
+      background: transparent;
+    }
+
+    .record-stage {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      width: clamp(13rem, 29vw, 19rem);
+      aspect-ratio: 1;
+    }
+
+    .record-stage::before, .record-stage::after {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border: 1px solid #e5b97135;
+      border-radius: 50%;
+      content: "";
+    }
+
+    .record-stage::after { inset: 4%; border-color: #e5b97124; }
+
+    .record {
+      display: grid;
+      place-items: center;
+      width: 84%;
+      aspect-ratio: 1;
+      border: 1px solid #c9aa743b;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(circle, #f4dea012 0 1px, transparent 1px 4px),
+        conic-gradient(from 205deg, #121211, #393126, #131313 34%, #131313 48%, #3c3428 59%, #121212 77%, #121211);
+      box-shadow: 0 18px 55px #0009, 0 0 49px #f1b45918, inset 0 0 0 4px #171510;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .record-label {
+      display: grid;
+      place-items: center;
+      width: 35%;
+      aspect-ratio: 1;
+      border: 1px solid #ffe7b0;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, #68441c22 0 1px, transparent 1px 7px),
+        linear-gradient(145deg, #ffe2a7, #e6af5a 75%);
+      box-shadow: 0 0 0 5px #211a11, 0 0 0 6px #9e7a3e;
+      color: #23180c;
+    }
+
+    .play-glyph {
+      display: block;
+      width: 1em;
+      height: 1em;
+      background: currentColor;
+      clip-path: polygon(19% 5%, 96% 50%, 19% 95%);
+    }
+
+    .record-label .play-glyph { font-size: clamp(1.3rem, 3vw, 1.9rem); }
+
+    .wave {
+      position: absolute;
+      top: 50%;
+      display: flex;
+      align-items: center;
+      gap: clamp(.3rem, .65vw, .6rem);
+      color: var(--accent);
+      opacity: .45;
+      pointer-events: none;
+    }
+
+    .wave-left { right: calc(100% + 1.5rem); transform: translateY(-50%); }
+    .wave-right { left: calc(100% + 1.5rem); transform: translateY(-50%) scaleX(-1); }
+    .wave i { width: 2px; height: var(--bar); border-radius: 2px; background: currentColor; }
+
+    .action-label, .reveal-button {
+      display: inline-grid;
+      place-items: center;
+      min-height: 3.15rem;
+      padding: .75rem 1.65rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #211608;
+      font-weight: 750;
+      transition: background-color .2s ease, transform .2s ease;
+    }
+
+    .action-label { min-width: 8.5rem; }
+
+    @media (hover: hover) {
+      .start-button:hover .record {
+        transform: scale(1.04) rotate(-9deg);
+        box-shadow: 0 18px 55px #0009, 0 0 60px #f1b45939, inset 0 0 0 4px #171510;
+      }
+      .start-button:hover .action-label, .reveal-button:hover { background: #ffdda0; }
+    }
+
+    .start-button:active .action-label, .reveal-button:active { transform: scale(.98); }
+
+    .track {
+      display: grid;
+      grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(2rem, 6.5vw, 5rem);
+    }
+
+    .cover {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      object-fit: contain;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: #111213;
+      box-shadow: 0 22px 60px #0008;
+    }
+
+    .track-title {
+      font-size: clamp(2.8rem, 7vw, 5.6rem);
+      font-weight: 820;
+      line-height: 1;
+      letter-spacing: -.047em;
+      overflow-wrap: anywhere;
+    }
+
+    .player {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: .85rem;
+      margin-top: clamp(.95rem, 3vw, 1.6rem);
+    }
+
+    .playback-button {
+      display: grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #211608;
+    }
+
+    .playback-button[data-playing="true"] .play-glyph {
+      clip-path: polygon(10% 4%, 38% 4%, 38% 96%, 10% 96%, 10% 4%, 62% 4%, 90% 4%, 90% 96%, 62% 96%, 62% 4%);
+    }
+
+    .player-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: .2rem .75rem;
+      margin-bottom: .45rem;
+    }
+
+    .player-status { font-size: .875rem; font-weight: 650; }
+    .player-time { color: var(--muted); font: .875rem var(--mono); font-variant-numeric: tabular-nums; }
+
+    .player-progress {
+      display: block;
+      width: 100%;
+      height: .25rem;
+      overflow: hidden;
+      appearance: none;
+      border: 0;
+      border-radius: 99px;
+      background: var(--line);
+      color: var(--accent);
+    }
+
+    .player-progress::-webkit-progress-bar { background: var(--line); }
+    .player-progress::-webkit-progress-value { border-radius: 99px; background: var(--accent); }
+    .player-progress::-moz-progress-bar { border-radius: 99px; background: var(--accent); }
+    .player-message { margin-top: .65rem; color: var(--muted); font-size: .875rem; }
+
+    .track-action {
+      margin-top: clamp(1.2rem, 4vw, 2.25rem);
+      padding-top: clamp(1rem, 3vw, 1.55rem);
+      border-top: 1px solid var(--line);
+    }
+
+    .next-button {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: .9rem;
+      width: 100%;
+      padding: .55rem .85rem .55rem .55rem;
+      border: 1px solid var(--line);
+      border-radius: .8rem;
+      background: #fff1d909;
+      text-align: left;
+      transition: background-color .2s ease, border-color .2s ease;
+    }
+
+    @media (hover: hover) {
+      .next-button:hover { border-color: var(--accent); background: #fff1d917; }
+    }
+
+    .next-cover {
+      width: 5rem;
+      height: 5rem;
+      object-fit: contain;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      background: var(--ink);
+    }
+
+    .next-caption { display: block; color: var(--muted); font: 500 .875rem var(--mono); }
+    .next-name { display: block; margin-top: .17rem; font-size: 1.25rem; line-height: 1.15; }
+    .reveal-button { width: 100%; line-height: 1.35; }
+
+    .reveal { text-align: center; }
+
+    .original-cover {
+      width: min(100%, 25rem);
+      margin-inline: auto;
+      box-shadow: 0 22px 55px #0009, 0 0 85px #eabe6c24;
+      animation: reveal-cover .65s ease both;
+    }
+
+    .reveal-title {
+      max-width: 57rem;
+      margin: clamp(1.35rem, 4vh, 2.3rem) auto 0;
+      font-size: clamp(1.85rem, 5.3vw, 4.6rem);
+      font-weight: 850;
+      line-height: 1.02;
+      letter-spacing: -.038em;
+      text-transform: uppercase;
+      text-wrap: balance;
+      animation: enter .55s ease .12s both;
+    }
+
+    .reveal-title span { display: block; margin-top: .15em; color: var(--accent); overflow-wrap: anywhere; }
+
+    @keyframes reveal-cover {
+      from { opacity: 0; transform: translateY(12px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 47rem) {
+      .wave { display: none; }
+      .track { grid-template-columns: minmax(0, 1fr); max-width: 29rem; gap: 1.15rem; }
+      .track-title { font-size: clamp(2.45rem, 10vw, 4.2rem); }
+      .next-cover { width: 3.55rem; height: 3.55rem; }
+      .original-cover { width: min(100%, 21rem); }
+    }
+
+    @media (max-width: 23rem) {
+      .sequence { gap: .45rem; }
+      .sequence-bars span { width: .55rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <span class="wordmark">
+      <span class="wordmark-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+      ATITUDE
+    </span>
+    <div class="sequence" id="sequence">
+      <span id="sequence-label">4 faixas</span>
+      <span class="sequence-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="screen intro" id="intro" aria-labelledby="intro-title">
+      <h1 class="intro-title" id="intro-title">Qual o seu estilo <em>favorito?</em></h1>
+      <button class="start-button" id="start" type="button">
+        <span class="record-stage" aria-hidden="true">
+          <span class="wave wave-left">
+            <i style="--bar: 5px"></i><i style="--bar: 10px"></i><i style="--bar: 17px"></i><i style="--bar: 11px"></i>
+            <i style="--bar: 25px"></i><i style="--bar: 38px"></i><i style="--bar: 17px"></i><i style="--bar: 30px"></i>
+            <i style="--bar: 22px"></i><i style="--bar: 43px"></i><i style="--bar: 27px"></i><i style="--bar: 14px"></i>
+            <i style="--bar: 8px"></i>
+          </span>
+          <span class="record"><span class="record-label"><span class="play-glyph"></span></span></span>
+          <span class="wave wave-right">
+            <i style="--bar: 5px"></i><i style="--bar: 10px"></i><i style="--bar: 17px"></i><i style="--bar: 11px"></i>
+            <i style="--bar: 25px"></i><i style="--bar: 38px"></i><i style="--bar: 17px"></i><i style="--bar: 30px"></i>
+            <i style="--bar: 22px"></i><i style="--bar: 43px"></i><i style="--bar: 27px"></i><i style="--bar: 14px"></i>
+            <i style="--bar: 8px"></i>
+          </span>
+        </span>
+        <span class="action-label">Iniciar</span>
+      </button>
+    </section>
+
+    <section class="screen track" id="track" aria-labelledby="track-title" hidden>
+      <img class="cover" id="track-cover" width="2048" height="2048" alt="">
+      <div class="track-details" id="track-details">
+        <h1 class="screen-title track-title" id="track-title" tabindex="-1"></h1>
+        <div class="player">
+          <button class="playback-button" id="playback" type="button" aria-label="Reproduzir faixa">
+            <span class="play-glyph" aria-hidden="true"></span>
+          </button>
+          <div>
+            <div class="player-info">
+              <span class="player-status" id="player-status">Pausado</span>
+              <span class="player-time" id="player-time">0:00</span>
+            </div>
+            <progress class="player-progress" id="player-progress" value="0" max="1" aria-label="Progresso da faixa"></progress>
+          </div>
+        </div>
+        <p class="player-message" id="player-message" role="status" hidden></p>
+        <div class="track-action">
+          <button class="next-button" id="next" type="button">
+            <img class="next-cover" id="next-cover" width="80" height="80" alt="">
+            <span><span class="next-caption">Próximo estilo</span> <strong class="next-name" id="next-name"></strong></span>
+          </button>
+          <button class="reveal-button" id="show-original" type="button" hidden>Não é bem o estilo que você esperava?</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen reveal" id="original" aria-labelledby="reveal-title" hidden>
+      <img class="cover original-cover" id="original-cover" width="2048" height="2048" alt="Arte original da Atitude">
+      <h1 class="screen-title reveal-title" id="reveal-title" tabindex="-1">Nada como o original, não acha? <span>#VoltaAtitude</span></h1>
+    </section>
+  </main>
+
+  <audio id="audio" preload="none"></audio>
+  <script>
+    const styles = ["Hardcore", "Sertanejo", "Metal", "Pagode"];
+    const intro = document.getElementById("intro");
+    const track = document.getElementById("track");
+    const original = document.getElementById("original");
+    const trackCover = document.getElementById("track-cover");
+    const trackTitle = document.getElementById("track-title");
+    const trackDetails = document.getElementById("track-details");
+    const nextButton = document.getElementById("next");
+    const nextCover = document.getElementById("next-cover");
+    const nextName = document.getElementById("next-name");
+    const revealButton = document.getElementById("show-original");
+    const sequence = document.getElementById("sequence");
+    const sequenceLabel = document.getElementById("sequence-label");
+    const sequenceBars = document.querySelectorAll(".sequence-bars span");
+    const audio = document.getElementById("audio");
+    const playbackButton = document.getElementById("playback");
+    const playerStatus = document.getElementById("player-status");
+    const playerTime = document.getElementById("player-time");
+    const playerProgress = document.getElementById("player-progress");
+    const playerMessage = document.getElementById("player-message");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let activeIndex = -1;
+
+    function formatTime(seconds) {
+      const elapsed = Math.floor(seconds);
+      const minutes = Math.floor(elapsed / 60);
+      const remainder = String(elapsed % 60).padStart(2, "0");
+      return `${minutes}:${remainder}`;
+    }
+
+    function updateProgress() {
+      const elapsed = formatTime(audio.currentTime);
+      const hasDuration = Number.isFinite(audio.duration) && audio.duration > 0;
+      playerTime.textContent = hasDuration ? `${elapsed} / ${formatTime(audio.duration)}` : elapsed;
+      playerProgress.value = hasDuration ? audio.currentTime / audio.duration : 0;
+    }
+
+    function updatePlayback() {
+      const playing = !audio.paused && !audio.ended;
+      playbackButton.dataset.playing = String(playing);
+      playbackButton.setAttribute("aria-label", `${playing ? "Pausar" : "Reproduzir"} ${styles[activeIndex]}`);
+      playerStatus.textContent = playing ? "Reproduzindo" : "Pausado";
+    }
+
+    function playTrack() {
+      const source = audio.src;
+      playerMessage.hidden = true;
+      audio.play().catch((error) => {
+        if (audio.src !== source || error.name === "AbortError") return;
+        playerMessage.textContent = error.name === "NotAllowedError"
+          ? "Toque no botão de reprodução para ouvir."
+          : "Não foi possível carregar esta faixa.";
+        playerMessage.hidden = false;
+        updatePlayback();
+      });
+    }
+
+    function focusAtTop(heading) {
+      heading.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+
+    function showTrack(index) {
+      activeIndex = index;
+      const style = styles[index];
+      const followingStyle = styles[index + 1];
+      document.body.dataset.style = style.toLowerCase();
+      trackCover.src = `img/${style}.jpg`;
+      trackCover.alt = `Arte da Atitude no estilo ${style}`;
+      trackTitle.textContent = style;
+      sequenceLabel.textContent = `Faixa ${index + 1} de ${styles.length}`;
+      sequenceBars.forEach((bar, position) => bar.classList.toggle("visited", position <= index));
+
+      nextButton.hidden = !followingStyle;
+      revealButton.hidden = Boolean(followingStyle);
+      if (followingStyle) {
+        nextCover.src = `img/${followingStyle}.jpg`;
+        nextName.textContent = followingStyle;
+      }
+
+      intro.hidden = true;
+      track.hidden = false;
+      audio.src = `music/${style}.mp3`;
+      updateProgress();
+      playTrack();
+      focusAtTop(trackTitle);
+
+      if (!reducedMotion.matches) {
+        const keyframes = [{ opacity: 0, transform: "translateY(9px)" }, { opacity: 1, transform: "translateY(0)" }];
+        trackCover.animate(keyframes, { duration: 340, easing: "ease-out" });
+        trackDetails.animate(keyframes, { duration: 400, easing: "ease-out" });
+      }
+    }
+
+    function showOriginal() {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      track.hidden = true;
+      sequence.hidden = true;
+      document.body.dataset.style = "original";
+      document.getElementById("original-cover").src = "img/Original.jpg";
+      original.hidden = false;
+      focusAtTop(document.getElementById("reveal-title"));
+    }
+
+    document.getElementById("start").addEventListener("click", () => showTrack(0));
+    nextButton.addEventListener("click", () => showTrack(activeIndex + 1));
+    revealButton.addEventListener("click", showOriginal);
+    playbackButton.addEventListener("click", () => {
+      if (audio.paused) playTrack();
+      else audio.pause();
+    });
+    ["play", "pause", "ended", "emptied"].forEach((event) => audio.addEventListener(event, updatePlayback));
+    ["timeupdate", "durationchange", "emptied"].forEach((event) => audio.addEventListener(event, updateProgress));
+  </script>
+</body>
+</html>
